@@ -45,7 +45,11 @@ def generate_launch_description():
 
     # Specify xacro path
     default_robot_description = Command(['xacro ', os.path.join(
-    get_package_share_directory('pb_rm_simulation'), 'urdf', 'simulation_waking_robot.xacro')])
+        get_package_share_directory('pb_rm_simulation'), 'urdf', 'simulation_waking_robot.xacro'
+    )])
+    radar_station_description = Command(['xacro ', os.path.join(
+        get_package_share_directory('pb_rm_simulation'), 'urdf', 'radar_station.xacro'
+    )])
 
     # Create the launch configuration variables
     use_sim_time = LaunchConfiguration('use_sim_time')
@@ -117,6 +121,34 @@ def generate_launch_description():
         arguments=['-d' + os.path.join(bringup_dir, 'rviz', 'rviz2.rviz')]
     )
 
+    radar_station_state_publisher_cmd = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        name='radar_station_state_publisher',
+        parameters=[{
+            'use_sim_time': use_sim_time,
+            'robot_description': radar_station_description
+        }],
+        remappings=[
+            ('robot_description', 'radar_station_description')
+        ],
+        output='screen'
+    )
+
+    spawn_radar_station_cmd = Node(
+        package='gazebo_ros',
+        executable='spawn_entity.py',
+        arguments=[
+            '-entity', 'radar_station',
+            '-topic', 'radar_station_description',
+            '-x', '1.0',
+            '-y', '1.0',
+            '-z', '3.0',
+            '-Y', '0.0'
+        ],
+        output='screen'
+    )
+
     def create_gazebo_launch_group(world_type):
         world_config = get_world_config(world_type)
         if world_config is None:
@@ -160,6 +192,8 @@ def generate_launch_description():
     ld.add_action(gazebo_client_launch)
     ld.add_action(start_joint_state_publisher_cmd)
     ld.add_action(start_robot_state_publisher_cmd)
+    ld.add_action(radar_station_state_publisher_cmd)
+    ld.add_action(spawn_radar_station_cmd)
     ld.add_action(bringup_RMUL_cmd_group) # type: ignore
     ld.add_action(bringup_RMUC_cmd_group) # type: ignore
 

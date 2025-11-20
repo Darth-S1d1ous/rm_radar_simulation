@@ -1,0 +1,268 @@
+<?xml version="1.0"?>
+<!-- ROS2 Humble, Gazebo Classic 11.10.0 -->
+<robot name="radar_station" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="PI" value="3.1415926"/>
+  <xacro:property name="pole_height" value="1.7"/>
+  <xacro:property name="pole_radius" value="0.05"/>
+  <xacro:property name="bar_length" value="0.6"/>
+  <xacro:property name="bar_width" value="0.05"/>
+  <xacro:property name="bar_height" value="0.05"/>
+
+  <xacro:macro name="default_inertial" params="mass">
+    <inertial>
+      <mass value="${mass}" />
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0"
+               iyy="0.01" iyz="0.0" izz="0.01" />
+    </inertial>
+  </xacro:macro>
+
+  <link name="radar_station_base">
+    <visual>
+      <geometry>
+        <box size="0.1 0.1 0.05"/>
+      </geometry>
+      <material name="yellow">
+        <color rgba="1 1 0 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <link name="pole_link">
+    <visual>
+      <geometry>
+        <cylinder length="${pole_height}" radius="${pole_radius}"/>
+      </geometry>
+      <origin xyz="0 0 ${pole_height/2}" rpy="0 0 0"/>
+      <material name="gray">
+        <color rgba="0.5 0.5 0.5 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder length="${pole_height}" radius="${pole_radius}"/>
+      </geometry>
+      <origin xyz="0 0 ${pole_height/2}" rpy="0 0 0"/>
+    </collision>
+    <xacro:default_inertial mass="3.0"/>
+  </link>
+
+  <joint name="base_to_pole" type="fixed">
+    <parent link="radar_station_base"/>
+    <child link="pole_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <box size="0.1 0.1 0.1"/>
+        <!-- <mesh filename="package://meshes/radar_station/meshes/Livox_Mid-70_3DModel_and_FOV.stl" scale="1 1 1"/> -->
+      </geometry>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <material name="red_laser">
+        <color rgba="1 0 0 1"/>
+      </material>
+    </visual>
+    <xacro:default_inertial mass="0.5"/>
+  </link>
+
+  <joint name="pole_to_lidar" type="fixed">
+    <parent link="pole_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 ${pole_height}" rpy="0 0 0 "/>
+  </joint>
+
+  <link name="crossbar_link">
+    <visual>
+      <geometry>
+        <box size="${bar_width} ${bar_length} ${bar_height}"/>
+      </geometry>
+      <material name="grey">
+        <color rgba="0.5 0.5 0.5 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${bar_width} ${bar_length} ${bar_height}"/>
+      </geometry>
+    </collision>
+    <xacro:default_inertial mass="0.5"/>
+  </link>
+
+  <joint name="lidar_to_bar" type="fixed">
+    <parent link="lidar_link"/>
+    <child link="crossbar_link"/>
+    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_left_link">
+    <visual>
+      <geometry>
+        <box size="0.07 0.07 0.07"/>
+        <!-- <mesh filename="package://meshes/radar_station/meshes/MV-CS060-10UMUC-PRO.stl" scale="1 1 1"/> -->
+      </geometry>
+      <material name="red">
+        <color rgba="0.8 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+    </collision>
+    <xacro:default_inertial mass="0.1"/>
+  </link>
+
+  <link name="camera_right_link">
+    <visual>
+      <geometry>
+        <box size="0.07 0.07 0.07"/>
+        <!-- <mesh filename="package://meshes/radar_station/meshes/MV-CS060-10UMUC-PRO.stl" scale="1 1 1"/> -->
+      </geometry>
+      <material name="red">
+        <color rgba="0.8 0 0 1"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+    </collision>
+    <xacro:default_inertial mass="0.1"/>
+  </link>
+
+  <joint name="bar_to_left_cam" type="fixed">
+    <parent link="crossbar_link"/>
+    <child link="camera_left_link"/>
+    <origin xyz="0 ${bar_length/2} 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="bar_to_right_cam" type="fixed">
+    <parent link="crossbar_link"/>
+    <child link="camera_right_link"/>
+    <origin xyz="0 -${bar_length/2} 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_left_optical_frame"/>
+  <link name="camera_right_optical_frame"/>
+
+  <joint name="left_cam_optical_joint" type="fixed">
+    <parent link="camera_left_link"/>
+    <child link="camera_left_optical_frame"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="right_cam_optical_joint" type="fixed">
+    <parent link="camera_right_link"/>
+    <child link="camera_right_optical_frame"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="pole_link">
+    <material>Gazebo/Yellow</material>
+  </gazebo>
+  <gazebo reference="lidar_link">
+    <material>Gazebo/Red</material>
+  </gazebo>
+  <gazebo reference="crossbar_link">
+    <material>Gazebo/Gray</material>
+  </gazebo>
+  <gazebo reference="camera_left_link">
+    <material>Gazebo/Red</material>
+  </gazebo>
+  <gazebo reference="camera_right_link">
+    <material>Gazebo/Red</material>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor type="ray" name="mid70_sensor">
+      <pose>0 0 0 0 0 0</pose>
+      <visualize>false</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>100</samples>
+            <resolution>1</resolution>
+            <min_angle>${-35 * PI/180}</min_angle>
+            <max_angle>${35 * PI/180}</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>100</samples>
+            <resolution>1</resolution>
+            <min_angle>${-35 * PI/180}</min_angle>
+            <max_angle>${35 * PI/180}</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.1</min>
+          <max>100.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="mid70_controller" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=/station/mid70/points</remapping>
+        </ros>
+        <output_type>sensor_msgs/PointCloud2</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="camera_left_link">
+    <sensor type="camera" name="station_camera_left">
+      <update_rate>30.0</update_rate>
+      <camera name="head">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>800</width>
+          <height>600</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>300</far>
+        </clip>
+      </camera>
+      <plugin name="camera_controller_left" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>station</namespace>
+        </ros>
+        <frame_name>camera_left_optical_frame</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="camera_right_link">
+    <sensor type="camera" name="station_camera_right">
+      <update_rate>30.0</update_rate>
+      <camera name="head">
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image>
+          <width>800</width>
+          <height>600</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.02</near>
+          <far>300</far>
+        </clip>
+      </camera>
+      <plugin name="camera_controller_right" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>station</namespace>
+        </ros>
+        <frame_name>camera_right_optical_frame</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+</robot>

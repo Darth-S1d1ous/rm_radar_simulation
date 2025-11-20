@@ -21,6 +21,7 @@
     <build_type>ament_cmake</build_type>
     <!-- <gazebo_ros gazebo_model_path="${prefix}/meshes"/>
     <gazebo_ros gazebo_plugin_path="${prefix}/plugins"/> -->
+    <!-- ${prefix} = <ws>/install/package/ -->
     <gazebo_ros
       gazebo_model_path="${prefix}/meshes"
       gazebo_plugin_path="${prefix}/plugins"
